@@ -11,6 +11,7 @@ body {
     font-size: 16px;
     height: 100dvh; /* Точная высота видимого экрана на телефонах */
     overflow: hidden;
+    background-color: #FFFFFF;
 }
 
 .container {

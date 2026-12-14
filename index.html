@@ -9,12 +9,24 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="index.css?v=3">
+    <link rel="stylesheet" href="index.css?v=4">
     <title>Расписание СА-41</title>
 </head>
 
 <body>
     <div class="container">
+        <div class="timer-card">
+            <div class="timer-top">
+                <div id="timer-title" class="timer-title">Загрузка...</div>
+                <!-- Переключатель корпуса (нужен из-за разного обеда на 3 паре) -->
+                <div class="campus-switch">
+                    <button id="btn-c1" class="campus-btn active" onclick="setCampus(1)">1 корп.</button>
+                    <button id="btn-c2" class="campus-btn" onclick="setCampus(2)">2 корп.</button>
+                </div>
+            </div>
+            <div id="timer-sub" class="timer-sub">Сверяем время с расписанием</div>
+        </div>
+
         <div class="bells-container">
             <table class="bells-table">
                 <thead>
@@ -91,6 +103,157 @@
             <iframe src="https://functions.yandexcloud.net/d4el52n1ve26s2rv2seo"></iframe>
         </div>
     </div>
+
+
+
+
+    <script>
+        // Точное расписание звонков для будней (Пн–Пт)
+        const schedules = {
+            1: [
+                { num: 1, start: '08:00', end: '09:20' },
+                { num: 2, start: '09:30', end: '10:50' },
+                { num: 3, start: '11:00', end: '12:20' }, // Обед после 3 пары
+                { num: 4, start: '13:10', end: '14:30' },
+                { num: 5, start: '14:40', end: '16:00' },
+                { num: 6, start: '16:20', end: '17:40' },
+                { num: 7, start: '17:50', end: '19:10' }
+            ],
+            2: [
+                { num: 1, start: '08:00', end: '09:20' },
+                { num: 2, start: '09:30', end: '10:50' },
+                { num: 3, start: '11:40', end: '13:00' }, // Обед перед 3 парой
+                { num: 4, start: '13:10', end: '14:30' },
+                { num: 5, start: '14:40', end: '16:00' },
+                { num: 6, start: '16:20', end: '17:40' },
+                { num: 7, start: '17:50', end: '19:10' }
+            ]
+        };
+
+        // Расписание на субботу (без обеда, перемены по 10 мин, после 5 пары — 20 мин)
+        const saturdaySchedule = [
+            { num: 1, start: '08:00', end: '09:20' },
+            { num: 2, start: '09:30', end: '10:50' },
+            { num: 3, start: '11:00', end: '12:20' },
+            { num: 4, start: '12:30', end: '13:50' },
+            { num: 5, start: '14:00', end: '15:20' },
+            { num: 6, start: '15:40', end: '17:00' },
+            { num: 7, start: '17:10', end: '18:30' }
+        ];
+
+        // Загружаем сохраненный корпус из памяти телефона (по умолчанию 1)
+        let currentCampus = Number(localStorage.getItem('campus')) || 1;
+
+        function setCampus(num) {
+            currentCampus = num;
+            localStorage.setItem('campus', num);
+            document.getElementById('btn-c1').classList.toggle('active', num === 1);
+            document.getElementById('btn-c2').classList.toggle('active', num === 2);
+            updateTimer();
+        }
+
+        function toMinutes(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function fromMinutes(totalMins) {
+            const h = String(Math.floor(totalMins / 60)).padStart(2, '0');
+            const m = String(totalMins % 60).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        function formatLeft(mins) {
+            if (mins >= 60) {
+                const h = Math.floor(mins / 60);
+                const m = mins % 60;
+                return `${h} ч ${m} мин`;
+            }
+            return `${mins} мин`;
+        }
+
+        function updateTimer() {
+            const titleEl = document.getElementById('timer-title');
+            const subEl = document.getElementById('timer-sub');
+            const now = new Date();
+            const day = now.getDay();
+
+            // Воскресенье (0) — выходной
+            if (day === 0) {
+                titleEl.textContent = 'Сегодня выходной';
+                subEl.textContent = 'Пар нет, можно отдыхать';
+                return;
+            }
+
+            const isSaturday = day === 6;
+            // По понедельникам (1) сдвигаем всё расписание на +40 минут
+            const shift = day === 1 ? 40 : 0;
+
+            // В субботу берем сетку без обеда, в остальные дни — по выбранному корпусу
+            const baseSchedule = isSaturday ? saturdaySchedule : schedules[currentCampus];
+
+            const list = baseSchedule.map(item => {
+                const startMins = toMinutes(item.start) + shift;
+                const endMins = toMinutes(item.end) + shift;
+                return {
+                    num: item.num,
+                    startMins: startMins,
+                    endMins: endMins,
+                    startStr: fromMinutes(startMins),
+                    endStr: fromMinutes(endMins)
+                };
+            });
+
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+
+            // 1. До начала 1-й пары
+            const firstStart = list[0].startMins;
+            if (nowMins < firstStart) {
+                titleEl.textContent = 'Пары ещё не начались';
+                subEl.textContent = `1 пара в ${list[0].startStr} (через ${formatLeft(firstStart - nowMins)})`;
+                return;
+            }
+
+            // 2. Ищем текущую пару или перемену между парами
+            for (let i = 0; i < list.length; i++) {
+                const lesson = list[i];
+
+                // Идет пара
+                if (nowMins >= lesson.startMins && nowMins < lesson.endMins) {
+                    const left = lesson.endMins - nowMins;
+                    titleEl.textContent = `Сейчас ${lesson.num} пара`;
+                    subEl.textContent = `Конец в ${lesson.endStr} • осталось ${formatLeft(left)}`;
+                    return;
+                }
+
+                // Идет перемена (если это не последняя пара)
+                if (i < list.length - 1) {
+                    const nextLesson = list[i + 1];
+
+                    if (nowMins >= lesson.endMins && nowMins < nextLesson.startMins) {
+                        const left = nextLesson.startMins - nowMins;
+                        // В субботу обеда нет, в будни проверяем по корпусу
+                        const isLunch = !isSaturday && (
+                            (currentCampus === 1 && lesson.num === 3) ||
+                            (currentCampus === 2 && lesson.num === 2)
+                        );
+                        titleEl.textContent = isLunch ? 'Сейчас обед' : 'Сейчас перемена';
+                        subEl.textContent = `${nextLesson.num} пара в ${nextLesson.startStr} • через ${formatLeft(left)}`;
+                        return;
+                    }
+                }
+            }
+
+            // 3. После окончания 7-й пары
+            const lastEnd = list[list.length - 1].endStr;
+            titleEl.textContent = 'Пары на сегодня всё';
+            subEl.textContent = `Занятия закончились в ${lastEnd}`;
+        }
+
+        // Инициализация при запуске
+        setCampus(currentCampus);
+        setInterval(updateTimer, 5000); // Обновляем каждые 5 секунд
+    </script>
 </body>
 
 </html>

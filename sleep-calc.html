@@ -314,7 +314,6 @@
             1: '08:00', 2: '09:30', 3: '11:00', 4: '12:30', 5: '14:00', 6: '15:40', 7: '17:10'
         };
 
-        // Считываем выбранное число из конкретной рулетки по её прокрутке (высота 1 строки = 54px)
         function getWheelValue(wheelId) {
             const el = document.getElementById(wheelId);
             const index = Math.round(el.scrollTop / 54);
@@ -323,7 +322,6 @@
             return Number(items[safeIndex].dataset.val);
         }
 
-        // Устанавливаем рулетку в нужное положение
         function setWheelValue(wheelId, val) {
             const el = document.getElementById(wheelId);
             if (!el) return;
@@ -334,7 +332,6 @@
             }
         }
 
-        // Переключение страниц (сначала считываем рулетки текущей страницы, пока она не скрылась!)
         function goToPage(pageNumber) {
             if (document.getElementById('page-1').classList.contains('active')) {
                 selectedPair = getWheelValue('wheel-pair');
@@ -350,7 +347,6 @@
                 });
                 document.getElementById('page-' + pageNumber).classList.add('active');
 
-                // Когда открывается 3-я или 4-я страница, выставляем сохранённое время на рулетках
                 if (pageNumber === 3 && prepTotal > 0) {
                     setWheelValue('wheel-prep-h', Math.floor(prepTotal / 60));
                     setWheelValue('wheel-prep-m', prepTotal % 60);
@@ -362,11 +358,16 @@
             }, 120);
         }
 
-        // Выбор корпуса на 2-й странице
         function chooseCampus(num) {
             selectedCampus = num;
             localStorage.setItem('sleep_campus', num);
             goToPage(3);
+        }
+
+        function goHome() {
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 120);
         }
 
         function toMinutes(timeStr) {
@@ -389,24 +390,9 @@
             return `${h} ч ${m} мин`;
         }
 
-        // Главный расчёт по нажатию кнопки "Рассчитать" на 4-й странице
-        function calculateSleep() {
-            roadTotal = getWheelValue('wheel-road-h') * 60 + getWheelValue('wheel-road-m');
-            localStorage.setItem('sleep_road', roadTotal);
-
-            const now = new Date();
-            const nowMins = now.getHours() * 60 + now.getMinutes();
-
-            let targetDay = now.getDay();
-            if (now.getHours() >= 14) {
-                targetDay = (targetDay + 1) % 7;
-            }
-            if (targetDay === 0) {
-                targetDay = 1;
-            }
-
+        function getAlarmForDay(dayOfWeek) {
             let startStr;
-            if (targetDay === 6) {
+            if (dayOfWeek === 6) {
                 startStr = saturdayStarts[selectedPair];
             } else {
                 const lesson = schedules[selectedCampus].find(item => item.num === selectedPair);
@@ -414,21 +400,47 @@
             }
 
             let startMins = toMinutes(startStr);
-            if (targetDay === 1) {
+            if (dayOfWeek === 1) {
                 startMins += 40;
             }
+            return {
+                startMins: startMins,
+                alarmMins: startMins - prepTotal - roadTotal
+            };
+        }
 
-            const alarmMins = startMins - prepTotal - roadTotal;
-            const bed5Mins = alarmMins - 465;
-            const bed4Mins = alarmMins - 375;
+        function calculateSleep() {
+            roadTotal = getWheelValue('wheel-road-h') * 60 + getWheelValue('wheel-road-m');
+            localStorage.setItem('sleep_road', roadTotal);
+
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+
+            const today = now.getDay();
+            let targetDay = today;
+            let isTomorrow = false;
+
+            if (today === 0 || getAlarmForDay(today).alarmMins <= nowMins) {
+                targetDay = (today + 1) % 7;
+                isTomorrow = true;
+                if (targetDay === 0) {
+                    targetDay = 1;
+                }
+            }
+
+            const { startMins, alarmMins } = getAlarmForDay(targetDay);
+            const bed5Mins = alarmMins - 450; // Ровно 7 ч 30 мин сна
+            const bed4Mins = alarmMins - 360; // Ровно 6 ч 00 мин сна
 
             let sleepNowMins = alarmMins - nowMins;
-            if (sleepNowMins <= 0) {
+            if (isTomorrow || sleepNowMins <= 0) {
                 sleepNowMins += 1440;
             }
 
+            const dayLabel = isTomorrow ? (targetDay === 1 && today === 6 ? 'пн' : 'завтра') : 'сегодня';
+
             document.getElementById('res-summary').textContent =
-                `${selectedPair} пара • ${selectedCampus} корпус • начало в ${formatClock(startMins)}`;
+                `${selectedPair} пара (${dayLabel}) • ${selectedCampus} корп. • в ${formatClock(startMins)}`;
             document.getElementById('res-alarm').textContent = formatClock(alarmMins);
             document.getElementById('res-bed-5').textContent = formatClock(bed5Mins);
             document.getElementById('res-bed-4').textContent = formatClock(bed4Mins);
@@ -436,14 +448,8 @@
 
             goToPage(5);
         }
-
-        function goHome() {
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 120);
-        }
-
     </script>
+
 
 
 </body>

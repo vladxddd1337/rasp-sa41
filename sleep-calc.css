@@ -1,0 +1,424 @@
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* Убирает синюю вспышку при нажатии на смартфоне */
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Точная высота экрана мобильного браузера/Telegram с учетом адресной строки */
+  height: 100dvh;
+  background-color: #0F0F0F;
+  /* Запрещаем прокрутку всей страницы целиком */
+  overflow: hidden;
+}
+
+/* Ограничиваем ширину под телефон, чтобы на ПК не растягивалось на весь монитор */
+.container {
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Базовый класс для всех 5 страниц калькулятора с плавным затуханием */
+.calc-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px 20px 32px 20px;
+  background: linear-gradient(180deg, #1C1C1C 0%, #0F0F0F 100%);
+  color: #ffffff;
+  text-align: center;
+
+  /* Скрытое состояние по умолчанию */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* Плавность затухания (0.28 секунды) */
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+/* Показываем только текущую активную страницу */
+.calc-page.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+
+/* Показываем только текущую активную страницу */
+.calc-page.active {
+  display: flex;
+}
+
+/* Мини-контейнер по центру экрана */
+.calc-center {
+  /* Автоматические отступы сверху и снизу ставят блок ровно по центру между верхом и кнопкой */
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Расстояние между уткой, заголовком и барабаном */
+  gap: 24px;
+  width: 100%;
+}
+
+/* Контейнер под гифку утки */
+.duck-box {
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duck-gif {
+  width: 120%;
+  height: auto;
+  margin-bottom: 20px;
+  /* Вписывает гифку в квадрат без обрезки и искажения пропорций */
+  object-fit: contain;
+  display: block;
+}
+
+/* Заголовок (вес 700) */
+.calc-title {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+
+/* Обертка скролл-барабана (высота 162px = ровно 3 видимые строки по 54px) */
+.wheel-wrapper {
+  position: relative;
+  height: 162px;
+  /* Жесткая одинаковая ширина для любой рулетки (и на 1-й, и на 3-й, и на 4-й странице) */
+  width: 64px;
+  flex-shrink: 0;
+  /* Плавное растворение верхней и нижней цифр в тёмный фон */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%);
+}
+
+/* Рамка выделения активного пункта строго по центру барабана (отступ сверху = высоте 1 строки) */
+.wheel-highlight {
+  position: absolute;
+  top: 54px;
+  left: 0;
+  right: 0;
+  height: 54px;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  /* Пропускает клики и свайпы сквозь себя на ленту прокрутки */
+  pointer-events: none;
+}
+
+/* Прокручиваемая область с магнитной доводкой */
+.wheel-scroll {
+  height: 100%;
+  overflow-y: auto;
+  /* Магнитная фиксация каждой строки строго по центру */
+  scroll-snap-type: y mandatory;
+  /* Прячем полосу прокрутки в Firefox */
+  scrollbar-width: none;
+}
+
+/* Прячем полосу прокрутки в Chrome, Safari и Telegram */
+.wheel-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Распорки сверху и снизу барабана (высота равна 1 строке) */
+.wheel-pad {
+  height: 54px;
+  flex-shrink: 0;
+}
+
+/* Одна цифра внутри барабана (вес 900) */
+.wheel-item {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+  /* Точка прилипания при остановке скролла */
+  scroll-snap-align: center;
+  user-select: none;
+}
+
+/* Белая кнопка продолжения внизу (чёрный текст весом 500) */
+.calc-btn {
+  width: 100%;
+  max-width: 200px;
+  padding: 16px 24px;
+  background-color: #ffffff;
+  color: #000000;
+  border: none;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  /* Не дает кнопке сжиматься на маленьких экранах */
+  flex-shrink: 0;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.calc-btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ########## СТРАНИЦА 2: ВЫБОР КОРПУСА ########## */
+.campus-circles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 5px;
+  /* Расстояние между 1-м и 2-м кружком */
+  gap: 8px;
+}
+
+.duck-gif2 {
+  width: 120%;
+  height: auto;
+  margin-bottom: 20px;
+  /* Вписывает гифку в квадрат без обрезки и искажения пропорций */
+  object-fit: contain;
+  display: block;
+}
+
+.calc-title2 {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.circle-option-L {
+  width: 84px;
+  height: 84px;
+  border-radius: 50% 10px 10px 50%;
+  /* Точно такие же цвета и рамка, как у выделения в барабане */
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 28px;
+  /* Вес цифр 900 как в барабане */
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+.circle-option-R {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px 50% 50% 10px;
+  /* Точно такие же цвета и рамка, как у выделения в барабане */
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 28px;
+  /* Вес цифр 900 как в барабане */
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+/* Подсветка и легкое сжатие при нажатии пальцем */
+.circle-option-L:active,
+.circle-option-R:active {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: scale(0.95);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ########## СТРАНИЦА 3 И 4: ДВОЙНАЯ РУЛЕТКА И ПОДПИСЬ ########## */
+
+/* Группа для заголовка и маленькой подписи под ним */
+.title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Расстояние между заголовком и подписью */
+  gap: 10px;
+}
+
+.calc-title3 {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+
+/* Маленькая белая подпись под заголовком */
+.calc-subtitle {
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* Контейнер для двух рулеток рядом через двоеточие */
+.double-wheel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Расстояние между рулетками и двоеточием */
+  gap: 10px;
+}
+
+/* Двоеточие между часами и минутами */
+.wheel-colon {
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+  /* Легкая корректировка по вертикали, чтобы стояло ровно по центру цифр */
+  padding-bottom: 3px;
+  user-select: none;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ########## СТРАНИЦА 5: ИТОГ ПОДСЧЁТОВ ########## */
+
+.res-summary {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Контейнер для трёх карточек друг под другом */
+.results-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Базовый стиль карточки в точности под ваши рулетки */
+.res-card {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Лесенка ширины карточек как на вашем макете */
+.card-small {
+  width: 150px;
+}
+
+.card-large {
+  width: 100%;
+  max-width: 280px;
+  padding: 14px 20px;
+  gap: 10px;
+}
+
+.card-medium {
+  width: 100%;
+  max-width: 230px;
+}
+
+/* Подписи внутри карточек */
+.res-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Крупные белые цифры результатов */
+.res-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+}
+
+/* Две колонки внутри центральной карточки сна */
+.res-cycles {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  gap: 12px;
+}
+
+.cycle-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.cycle-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.35);
+}

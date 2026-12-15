@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="sleep-calc.css?v=1">
+    <title>Калькулятор сна</title>
+</head>
+
+<body>
+    <!-- Главный контейнер под мобильный экран -->
+    <div class="container">
+
+        <!-- СТРАНИЦА 1: Выбор пары -->
+        <div class="calc-page active" id="page-1">
+
+            <!-- Мини-контейнер строго по центру экрана -->
+            <div class="calc-center">
+
+                <!-- Блок с гифкой утки -->
+                <div class="duck-box">
+                    <img src="stikers/utyaduck_hi.gif" alt="Утка" class="duck-gif">
+                </div>
+
+                <!-- Заголовок (вес 700) -->
+                <h2 class="calc-title">К какой паре<br>встаём?</h2>
+
+                <!-- Скролл-барабан выбора пары (текст весом 900) -->
+                <div class="wheel-wrapper">
+                    <!-- Полупрозрачная рамка по центру барабана -->
+                    <div class="wheel-highlight"></div>
+
+                    <!-- Сама прокручиваемая лента -->
+                    <div class="wheel-scroll" id="wheel-pair">
+                        <!-- Пустые блоки сверху и снизу нужны, чтобы 1-й и 7-й пункты доезжали до центра -->
+                        <div class="wheel-pad"></div>
+                        <div class="wheel-item" data-val="1">1</div>
+                        <div class="wheel-item" data-val="2">2</div>
+                        <div class="wheel-item" data-val="3">3</div>
+                        <div class="wheel-item" data-val="4">4</div>
+                        <div class="wheel-item" data-val="5">5</div>
+                        <div class="wheel-item" data-val="6">6</div>
+                        <div class="wheel-item" data-val="7">7</div>
+                        <div class="wheel-pad"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Белая кнопка продолжения внизу экрана (текст весом 500) -->
+            <button class="calc-btn" onclick="goToPage(2)">Продолжить</button>
+
+        </div>
+
+
+
+        <!-- СТРАНИЦА 2: Выбор корпуса -->
+        <div class="calc-page" id="page-2">
+
+            <!-- Мини-контейнер строго по центру экрана (использует те же стили, что и 1-я страница) -->
+            <div class="calc-center">
+
+                <!-- Блок с гифкой утки -->
+                <div class="duck-box">
+                    <img src="stikers/utyaduck_loadingo.gif" alt="Утка" class="duck-gif2">
+                </div>
+
+                <!-- Заголовок (вес 700, размер 46px как в вашем CSS) -->
+                <h2 class="calc-title2">Какой корпус?</h2>
+
+                <!-- Две кнопки-кружка выбора корпуса (нажатие сразу переводит на 3-ю страницу) -->
+                <div class="campus-circles">
+                    <button type="button" class="circle-option-L" onclick="chooseCampus(1)">1</button>
+                    <button type="button" class="circle-option-R" onclick="chooseCampus(2)">2</button>
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- СТРАНИЦА 3: Время на сборы -->
+        <div class="calc-page" id="page-3">
+
+            <!-- Мини-контейнер строго по центру экрана -->
+            <div class="calc-center">
+
+                <!-- Блок с гифкой утки -->
+                <div class="duck-box">
+                    <img src="stikers/utyaduck_glasses.gif" alt="Утка" class="duck-gif">
+                </div>
+
+                <!-- Блок заголовка и подписи под ним -->
+                <div class="title-group">
+                    <h2 class="calc-title3">Сколько нужно<br>времени на сборы?</h2>
+                    <p class="calc-subtitle">Встать, умыться, собраться...</p>
+                </div>
+
+                <!-- Две рулетки (часы и минуты) через двоеточие -->
+                <div class="double-wheel">
+
+                    <!-- Левая рулетка: Часы -->
+                    <div class="wheel-wrapper">
+                        <div class="wheel-highlight"></div>
+                        <div class="wheel-scroll" id="wheel-prep-h">
+                            <div class="wheel-pad"></div>
+                            <div class="wheel-item" data-val="0">0</div>
+                            <div class="wheel-item" data-val="1">1</div>
+                            <div class="wheel-item" data-val="2">2</div>
+                            <div class="wheel-item" data-val="3">3</div>
+                            <div class="wheel-pad"></div>
+                        </div>
+                    </div>
+
+                    <!-- Разделитель-двоеточие по центру -->
+                    <span class="wheel-colon">:</span>
+
+                    <!-- Правая рулетка: Минуты (шаг 5 мин) -->
+                    <div class="wheel-wrapper">
+                        <div class="wheel-highlight"></div>
+                        <div class="wheel-scroll" id="wheel-prep-m">
+                            <div class="wheel-pad"></div>
+                            <div class="wheel-item" data-val="0">00</div>
+                            <div class="wheel-item" data-val="5">05</div>
+                            <div class="wheel-item" data-val="10">10</div>
+                            <div class="wheel-item" data-val="15">15</div>
+                            <div class="wheel-item" data-val="20">20</div>
+                            <div class="wheel-item" data-val="25">25</div>
+                            <div class="wheel-item" data-val="30">30</div>
+                            <div class="wheel-item" data-val="35">35</div>
+                            <div class="wheel-item" data-val="40">40</div>
+                            <div class="wheel-item" data-val="45">45</div>
+                            <div class="wheel-item" data-val="50">50</div>
+                            <div class="wheel-item" data-val="55">55</div>
+                            <div class="wheel-pad"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Белая кнопка продолжения внизу -->
+            <button class="calc-btn" onclick="goToPage(4)">Продолжить</button>
+
+        </div>
+
+
+
+        <!-- СТРАНИЦА 4: Время на дорогу -->
+        <div class="calc-page" id="page-4">
+
+            <!-- Мини-контейнер строго по центру экрана -->
+            <div class="calc-center">
+
+                <!-- Блок с гифкой утки -->
+                <div class="duck-box">
+                    <img src="stikers/utyaduck_telegram.gif" alt="Утка" class="duck-gif">
+                </div>
+
+                <!-- Заголовок (без подписи под ним) -->
+                <h2 class="calc-title3">Сколько нужно<br>времени на дорогу?</h2>
+
+                <!-- Две рулетки (часы и минуты) через двоеточие -->
+                <div class="double-wheel">
+
+                    <!-- Левая рулетка: Часы -->
+                    <div class="wheel-wrapper">
+                        <div class="wheel-highlight"></div>
+                        <div class="wheel-scroll" id="wheel-road-h">
+                            <div class="wheel-pad"></div>
+                            <div class="wheel-item" data-val="0">0</div>
+                            <div class="wheel-item" data-val="1">1</div>
+                            <div class="wheel-item" data-val="2">2</div>
+                            <div class="wheel-item" data-val="3">3</div>
+                            <div class="wheel-pad"></div>
+                        </div>
+                    </div>
+
+                    <!-- Разделитель-двоеточие по центру -->
+                    <span class="wheel-colon">:</span>
+
+                    <!-- Правая рулетка: Минуты (шаг 5 мин) -->
+                    <div class="wheel-wrapper">
+                        <div class="wheel-highlight"></div>
+                        <div class="wheel-scroll" id="wheel-road-m">
+                            <div class="wheel-pad"></div>
+                            <div class="wheel-item" data-val="0">00</div>
+                            <div class="wheel-item" data-val="5">05</div>
+                            <div class="wheel-item" data-val="10">10</div>
+                            <div class="wheel-item" data-val="15">15</div>
+                            <div class="wheel-item" data-val="20">20</div>
+                            <div class="wheel-item" data-val="25">25</div>
+                            <div class="wheel-item" data-val="30">30</div>
+                            <div class="wheel-item" data-val="35">35</div>
+                            <div class="wheel-item" data-val="40">40</div>
+                            <div class="wheel-item" data-val="45">45</div>
+                            <div class="wheel-item" data-val="50">50</div>
+                            <div class="wheel-item" data-val="55">55</div>
+                            <div class="wheel-pad"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Белая кнопка расчёта внизу -->
+            <button class="calc-btn" onclick="calculateSleep()">Рассчитать</button>
+
+        </div>
+
+
+
+        <!-- СТРАНИЦА 5: Итог подсчётов -->
+        <div class="calc-page" id="page-5">
+
+            <div class="calc-center">
+
+                <!-- Пятая гифка утки -->
+                <div class="duck-box">
+                    <img src="stikers/utyaduck_sleep.gif" alt="Утка" class="duck-gif">
+                </div>
+
+                <!-- Заголовок и строка сводки -->
+                <div class="title-group">
+                    <h2 class="calc-title">Итог подсчётов</h2>
+                    <p class="res-summary" id="res-summary">2 пара • 1 корпус • начало в 09:30</p>
+                </div>
+
+                <!-- Блок с тремя карточками результатов -->
+                <div class="results-stack">
+
+                    <!-- Карточка 1: Будильник -->
+                    <div class="res-card card-small">
+                        <span class="res-label">Будильник:</span>
+                        <div class="res-value" id="res-alarm">08:15</div>
+                    </div>
+
+                    <!-- Карточка 2: Время отхода ко сну (два цикла) -->
+                    <div class="res-card card-large">
+                        <span class="res-label">Время отхода ко сну:</span>
+                        <div class="res-cycles">
+                            <div class="cycle-col">
+                                <div class="res-value" id="res-bed-5">00:30</div>
+                                <span class="cycle-sub">7 ч 30 мин сна</span>
+                            </div>
+                            <div class="cycle-col">
+                                <div class="res-value" id="res-bed-4">02:00</div>
+                                <span class="cycle-sub">6 ч сна</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Карточка 3: Если лечь прямо сейчас -->
+                    <div class="res-card card-medium">
+                        <span class="res-label">Если лечь прямо сейчас:</span>
+                        <div class="res-value" id="res-sleep-now">4 ч 50 мин</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Белая кнопка внизу (возвращает на 1-й экран) -->
+            <button class="calc-btn" onclick="goHome()">Готово</button>
+
+        </div>
+
+    </div>
+
+
+
+
+
+
+    <script>
+        let selectedPair = 1;
+        let selectedCampus = Number(localStorage.getItem('sleep_campus')) || 1;
+        let prepTotal = Number(localStorage.getItem('sleep_prep')) || 0;
+        let roadTotal = Number(localStorage.getItem('sleep_road')) || 0;
+
+        // Расписание звонков (будни: 1 и 2 корпус)
+        const schedules = {
+            1: [
+                { num: 1, start: '08:00' },
+                { num: 2, start: '09:30' },
+                { num: 3, start: '11:00' },
+                { num: 4, start: '13:10' },
+                { num: 5, start: '14:40' },
+                { num: 6, start: '16:20' },
+                { num: 7, start: '17:50' }
+            ],
+            2: [
+                { num: 1, start: '08:00' },
+                { num: 2, start: '09:30' },
+                { num: 3, start: '11:40' },
+                { num: 4, start: '13:10' },
+                { num: 5, start: '14:40' },
+                { num: 6, start: '16:20' },
+                { num: 7, start: '17:50' }
+            ]
+        };
+
+        // Суббота (без обеда)
+        const saturdayStarts = {
+            1: '08:00', 2: '09:30', 3: '11:00', 4: '12:30', 5: '14:00', 6: '15:40', 7: '17:10'
+        };
+
+        // Считываем выбранное число из конкретной рулетки по её прокрутке (высота 1 строки = 54px)
+        function getWheelValue(wheelId) {
+            const el = document.getElementById(wheelId);
+            const index = Math.round(el.scrollTop / 54);
+            const items = el.querySelectorAll('.wheel-item');
+            const safeIndex = Math.max(0, Math.min(index, items.length - 1));
+            return Number(items[safeIndex].dataset.val);
+        }
+
+        // Устанавливаем рулетку в нужное положение
+        function setWheelValue(wheelId, val) {
+            const el = document.getElementById(wheelId);
+            if (!el) return;
+            const items = Array.from(el.querySelectorAll('.wheel-item'));
+            const index = items.findIndex(item => Number(item.dataset.val) === val);
+            if (index !== -1) {
+                el.scrollTop = index * 54;
+            }
+        }
+
+        // Переключение страниц (сначала считываем рулетки текущей страницы, пока она не скрылась!)
+        function goToPage(pageNumber) {
+            if (document.getElementById('page-1').classList.contains('active')) {
+                selectedPair = getWheelValue('wheel-pair');
+            }
+            if (document.getElementById('page-3').classList.contains('active')) {
+                prepTotal = getWheelValue('wheel-prep-h') * 60 + getWheelValue('wheel-prep-m');
+                localStorage.setItem('sleep_prep', prepTotal);
+            }
+
+            setTimeout(() => {
+                document.querySelectorAll('.calc-page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                document.getElementById('page-' + pageNumber).classList.add('active');
+
+                // Когда открывается 3-я или 4-я страница, выставляем сохранённое время на рулетках
+                if (pageNumber === 3 && prepTotal > 0) {
+                    setWheelValue('wheel-prep-h', Math.floor(prepTotal / 60));
+                    setWheelValue('wheel-prep-m', prepTotal % 60);
+                }
+                if (pageNumber === 4 && roadTotal > 0) {
+                    setWheelValue('wheel-road-h', Math.floor(roadTotal / 60));
+                    setWheelValue('wheel-road-m', roadTotal % 60);
+                }
+            }, 120);
+        }
+
+        // Выбор корпуса на 2-й странице
+        function chooseCampus(num) {
+            selectedCampus = num;
+            localStorage.setItem('sleep_campus', num);
+            goToPage(3);
+        }
+
+        function toMinutes(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function formatClock(totalMins) {
+            const normalized = ((totalMins % 1440) + 1440) % 1440;
+            const h = String(Math.floor(normalized / 60)).padStart(2, '0');
+            const m = String(normalized % 60).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        function formatDuration(mins) {
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            if (h === 0) return `${m} мин`;
+            if (m === 0) return `${h} ч`;
+            return `${h} ч ${m} мин`;
+        }
+
+        // Главный расчёт по нажатию кнопки "Рассчитать" на 4-й странице
+        function calculateSleep() {
+            roadTotal = getWheelValue('wheel-road-h') * 60 + getWheelValue('wheel-road-m');
+            localStorage.setItem('sleep_road', roadTotal);
+
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+
+            let targetDay = now.getDay();
+            if (now.getHours() >= 14) {
+                targetDay = (targetDay + 1) % 7;
+            }
+            if (targetDay === 0) {
+                targetDay = 1;
+            }
+
+            let startStr;
+            if (targetDay === 6) {
+                startStr = saturdayStarts[selectedPair];
+            } else {
+                const lesson = schedules[selectedCampus].find(item => item.num === selectedPair);
+                startStr = lesson.start;
+            }
+
+            let startMins = toMinutes(startStr);
+            if (targetDay === 1) {
+                startMins += 40;
+            }
+
+            const alarmMins = startMins - prepTotal - roadTotal;
+            const bed5Mins = alarmMins - 465;
+            const bed4Mins = alarmMins - 375;
+
+            let sleepNowMins = alarmMins - nowMins;
+            if (sleepNowMins <= 0) {
+                sleepNowMins += 1440;
+            }
+
+            document.getElementById('res-summary').textContent =
+                `${selectedPair} пара • ${selectedCampus} корпус • начало в ${formatClock(startMins)}`;
+            document.getElementById('res-alarm').textContent = formatClock(alarmMins);
+            document.getElementById('res-bed-5').textContent = formatClock(bed5Mins);
+            document.getElementById('res-bed-4').textContent = formatClock(bed4Mins);
+            document.getElementById('res-sleep-now').textContent = formatDuration(sleepNowMins);
+
+            goToPage(5);
+        }
+
+        function goHome() {
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 120);
+        }
+
+    </script>
+
+
+</body>
+
+</html>

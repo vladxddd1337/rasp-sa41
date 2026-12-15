@@ -198,3 +198,90 @@ body {
   color: #1a2b3c;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ########## ПЛАШКА КАЛЬКУЛЯТОРА СНА ########## */
+.sleep-banner {
+  flex-shrink: 0;
+  margin: 0 12px;
+  padding: 12px 14px;
+  background-color: #161618;
+  border: 1px solid #2c2c32;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  /* Обрезает края утки по границам самой плашки */
+  overflow: hidden;
+  position: relative;
+}
+
+.sleep-banner-text {
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+}
+
+.sleep-banner-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sleep-banner-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #8e8ea0;
+}
+
+.sleep-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Спящая утка, лежащая внутри плашки */
+.sleep-banner-duck {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  /* Сдвигаем утку ниже, чтобы она «лежала» на нижней границе и слегка обрезалась */
+  margin-top: -10px;
+  margin-bottom: -18px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Белая кнопка-капсула «Рассчитать» */
+.sleep-banner-btn {
+  background-color: #ffffff;
+  color: #000000;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  /* Полностью круглые края */
+  border-radius: 999px;
+  white-space: nowrap;
+  z-index: 2;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.sleep-banner-btn:active {
+  transform: scale(0.95);
+  opacity: 0.9;
+}

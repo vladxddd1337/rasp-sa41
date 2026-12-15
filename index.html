@@ -45,6 +45,18 @@
         </div>
 
         <div class="bells-container">
+            <!-- Компактная панель переключения графика в шапке таблицы -->
+            <div class="bells-mode-bar">
+                <span class="bells-mode-label">Расписание звонков</span>
+                <div class="bells-switch">
+                    <button type="button" id="btn-mode-std" class="bells-mode-btn active"
+                        onclick="setBellsMode(false)">Обычное</button>
+                    <button type="button" id="btn-mode-mon" class="bells-mode-btn" onclick="setBellsMode(true)">Пн
+                        (+40)</button>
+                </div>
+            </div>
+
+            <!-- Ваша таблица (добавили id="bells-body" для автопересчёта времени) -->
             <table class="bells-table">
                 <thead>
                     <tr>
@@ -52,61 +64,50 @@
                         <th>1 корпус</th>
                         <th>2 корпус</th>
                     </tr>
-                    <!-- Голубая разделительная полоса как на сайте -->
                     <tr class="blue-divider">
                         <td colspan="3"></td>
                     </tr>
                 </thead>
-
-                <tbody>
+                <tbody id="bells-body">
                     <tr>
                         <td class="pair-num">1</td>
                         <td>8:00 – 9:20</td>
                         <td>8:00 – 9:20</td>
                     </tr>
-
                     <tr>
                         <td class="pair-num">2</td>
                         <td>9:30 – 10:50</td>
                         <td>9:30 – 10:50</td>
                     </tr>
-
                     <tr>
                         <td class="pair-num">3</td>
                         <td>
                             11:00 – 12:20
                             <span class="sub-info">Обед 12:20 – 13:10</span>
                         </td>
-
                         <td>
                             <span class="sub-info">Обед 10:50 – 11:40</span>
                             11:40 – 13:00
                         </td>
                     </tr>
-
                     <tr>
                         <td class="pair-num">4</td>
                         <td>13:10 – 14:30</td>
                         <td>13:10 – 14:30</td>
                     </tr>
-
                     <tr>
                         <td class="pair-num">5</td>
                         <td>14:40 – 16:00</td>
                         <td>14:40 – 16:00</td>
                     </tr>
-
-                    <!-- Строка большой перемены во всю ширину -->
                     <tr class="break-row">
                         <td colspan="3">Большая перемена 20 минут</td>
                     </tr>
-
                     <tr>
                         <td class="pair-num">6</td>
                         <td>16:20 – 17:40</td>
                         <td>16:20 – 17:40</td>
                     </tr>
-
                     <tr>
                         <td class="pair-num">7</td>
                         <td>17:50 – 19:10</td>
@@ -115,6 +116,7 @@
                 </tbody>
             </table>
         </div>
+
 
         <div class="schedule-frame">
             <iframe src="https://functions.yandexcloud.net/d4el52n1ve26s2rv2seo"></iframe>
@@ -301,6 +303,34 @@
                 behavior: 'smooth'
             });
         }
+
+
+
+
+
+        const bellsBody = document.getElementById('bells-body');
+        // Сохраняем исходный HTML обычного расписания
+        const defaultBellsHTML = bellsBody.innerHTML;
+
+        function setBellsMode(isMondayMode) {
+            document.getElementById('btn-mode-std').classList.toggle('active', !isMondayMode);
+            document.getElementById('btn-mode-mon').classList.toggle('active', isMondayMode);
+
+            if (!isMondayMode) {
+                // Возвращаем обычное расписание по умолчанию
+                bellsBody.innerHTML = defaultBellsHTML;
+                return;
+            }
+
+            // Находим в таблице все значения времени вида Ч:ММ или ЧЧ:ММ и прибавляем 40 минут
+            bellsBody.innerHTML = defaultBellsHTML.replace(/(\d{1,2}):(\d{2})/g, (_, hStr, mStr) => {
+                const totalMins = Number(hStr) * 60 + Number(mStr) + 40;
+                const newH = Math.floor(totalMins / 60);
+                const newM = String(totalMins % 60).padStart(2, '0');
+                return `${newH}:${newM}`;
+            });
+        }
+
     </script>
 </body>
 

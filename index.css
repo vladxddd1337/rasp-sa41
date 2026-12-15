@@ -9,19 +9,20 @@
 body {
     font-family: Inter, sans-serif;
     font-size: 16px;
-    height: 100dvh; /* Точная высота видимого экрана на телефонах */
-    overflow: hidden;
+    /* Убираем height: 100dvh и overflow: hidden, чтобы страница свободно листалась вниз */
+    min-height: 100dvh;
+    overflow-y: auto;
     background-color: #FFFFFF;
 }
 
 .container {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    max-width: 480px; /* Ограничиваем ширину под мобильный формат */
-    margin: 0 auto; /* Центрируем на широких экранах (ПК / планшет) */
-    padding: 12px 0; /* Единый отступ 12px сверху и снизу экрана */
-    gap: 12px; /* Единое расстояние 12px между звонками и расписанием */
+    /* Убираем height: 100%, чтобы контейнер тянулся по содержимому */
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 0 24px 0; /* Снизу 24px, чтобы в конце скролла оставался воздух */
+    gap: 12px;
 }
 
 .bells-container {
@@ -116,7 +117,9 @@ body {
 
 /* ########## РАСПИСАНИЕ ########## */
 .schedule-frame {
-    flex-grow: 1;
+    /* Убираем flex-grow: 1 и задаём удобную фиксированную высоту */
+    height: 620px; 
+    flex-shrink: 0;
     margin: 0 12px;
     border: 1px solid #c5d3e0;
     border-radius: 10px;
@@ -284,4 +287,60 @@ body {
 .sleep-banner-btn:active {
   transform: scale(0.95);
   opacity: 0.9;
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ########## КНОПКА «НАВЕРХ» (ЖИДКОЕ СТЕКЛО) ########## */
+.scroll-top-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  /* Центрируем и слегка опускаем вниз, пока кнопка скрыта */
+  transform: translateX(-50%) translateY(20px);
+  z-index: 50;
+
+  padding: 10px 22px;
+  border-radius: 999px;
+  
+  /* Эффект матового стекла (блюр всего, что проплывает сзади) */
+  background-color: rgba(227, 242, 253, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  
+  /* Белая стеклянная обводка и лёгкая тень для объёма */
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 6px 20px rgba(26, 43, 60, 0.14);
+
+  color: #1a2b3c;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+
+  /* Скрытое состояние по умолчанию */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+/* Показываем кнопку, когда долистали до низа */
+.scroll-top-btn.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.scroll-top-btn:active {
+  transform: translateX(-50%) scale(0.95);
 }

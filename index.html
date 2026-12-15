@@ -119,6 +119,11 @@
         <div class="schedule-frame">
             <iframe src="https://functions.yandexcloud.net/d4el52n1ve26s2rv2seo"></iframe>
         </div>
+
+
+        <button id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()">
+            ↑ Наверх
+        </button>
     </div>
 
 
@@ -270,6 +275,32 @@
         // Инициализация при запуске
         setCampus(currentCampus);
         setInterval(updateTimer, 5000); // Обновляем каждые 5 секунд
+
+
+
+
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+        // Отслеживаем прокрутку страницы до самого низа
+        window.addEventListener('scroll', () => {
+            const scrollPosition = window.innerHeight + window.scrollY;
+            const pageHeight = document.documentElement.scrollHeight;
+
+            // Если долистали почти до самого низа (запас 40px)
+            if (scrollPosition >= pageHeight - 40) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        // Плавный возврат наверх по клику
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
     </script>
 </body>
 
